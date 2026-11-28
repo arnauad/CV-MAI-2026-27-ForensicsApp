@@ -22,6 +22,7 @@ from .matching import ImageMatchingTool
 from .person_detection import PersonDetectionTool
 from .registry import ToolRegistry
 from .template_matching import CrossCorrelationTool, TemplateMatchingTool
+from .unet_segmentation import UnetSegmentationTool
 from .visual_words import CodebookTool, VisualWordClassificationTool, VisualWordHistogramTool
 from .vit_classification import VitClassificationTool
 from .yolo_detection import YoloDetectionTool
@@ -65,6 +66,7 @@ def build_tool_registry() -> ToolRegistry:
             ClipClassificationTool(),
             WebcamClipClassificationTool(),
             VitClassificationTool(),
+            UnetSegmentationTool(),
         ]
     )
 
