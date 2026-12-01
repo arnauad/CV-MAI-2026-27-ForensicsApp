@@ -2,7 +2,7 @@ import unittest
 
 import numpy as np
 
-from forensics_app.tools.clip_classification import WEBCAM_PRESETS, build_prompts, draw_overlay, probability_details
+from forensics_app.tools.clip_classification import WEBCAM_DEFAULT, build_prompts, draw_overlay, probability_details
 
 
 class ClipHelperTests(unittest.TestCase):
@@ -14,7 +14,7 @@ class ClipHelperTests(unittest.TestCase):
         self.assertEqual(build_prompts("{}", ["a screenshot"]), ["a screenshot"])
 
     def test_default_webcam_classes_are_classroom_friendly(self) -> None:
-        _, labels = next(iter(WEBCAM_PRESETS.values()))
+        _, labels = WEBCAM_DEFAULT
         self.assertEqual(labels, ["one person", "two people", "three people", "a person holding a pen"])
 
     def test_details_are_sorted_by_probability(self) -> None:

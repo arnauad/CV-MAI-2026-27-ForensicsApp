@@ -32,34 +32,12 @@ from .base import ForensicsTool, ToolResult
 MODEL_NAME = "openai/clip-vit-base-patch32"
 MODEL_DIR = Path(__file__).resolve().parents[2] / "data" / "Set10_materials" / "clip-vit-base-patch32"
 
-IMAGE_PRESETS: dict[str, tuple[str, list[str]]] = {
-    "Animals": ("a photo of a {}.", ["cat", "dog", "tiger", "rabbit", "fox", "owl"]),
-    "Counting cats": ("a photo of {}.", ["one cat", "two cats", "three cats", "no cats"]),
-    "Image style": ("a {}.", ["photo", "painting", "cartoon", "pencil sketch"]),
-    "Image origin": (
-        "{}",
-        ["a real photograph", "an AI-generated image", "a screenshot", "a scanned document", "a digital painting"],
-    ),
-    "Drinks": ("a photo of a cup of {}.", ["coffee", "tea", "soup", "hot chocolate"]),
-}
-WEBCAM_PRESETS: dict[str, tuple[str, list[str]]] = {
-    "Classroom: people": (
-        "a photo of {}.",
-        ["one person", "two people", "three people", "a person holding a pen"],
-    ),
-    "Held objects": (
-        "a photo of a person holding {}.",
-        ["a pen", "a phone", "a cup", "a book", "nothing"],
-    ),
-    "Gestures": (
-        "a photo of {}.",
-        ["a person waving", "a person giving a thumbs up", "a person covering their face", "an empty room"],
-    ),
-    "Accessories": (
-        "a photo of a person {}.",
-        ["wearing glasses", "wearing a hat", "wearing headphones", "with nothing on their head"],
-    ),
-}
+# Starting classes shown in the dialog; the user can edit, add, or remove them before running
+IMAGE_DEFAULT: tuple[str, list[str]] = ("a photo of a {}.", ["cat", "dog", "tiger", "rabbit", "fox", "owl"])
+WEBCAM_DEFAULT: tuple[str, list[str]] = (
+    "a photo of {}.",
+    ["one person", "two people", "three people", "a person holding a pen"],
+)
 
 
 @lru_cache(maxsize=1)
@@ -110,23 +88,17 @@ class ClipClassifier:
 
 
 class ClassEditor(tk.Toplevel):
-    """Dialog to choose a prompt template and any number of class texts, starting from presets."""
+    """Dialog to edit a prompt template and any number of class texts, starting from defaults."""
 
-    def __init__(self, parent: tk.Misc, title: str, presets: dict[str, tuple[str, list[str]]]) -> None:
+    def __init__(self, parent: tk.Misc, title: str, default: tuple[str, list[str]]) -> None:
         super().__init__(parent)
         self.title(title)
         self.transient(parent)
-        self.presets = presets
         self.result: tuple[str, list[str]] | None = None
         self.entries: list[tuple[ttk.Frame, tk.StringVar]] = []
 
         body = ttk.Frame(self, padding=12)
         body.pack(fill="both", expand=True)
-
-        ttk.Label(body, text="Preset:").grid(row=0, column=0, sticky="w")
-        self.preset = ttk.Combobox(body, values=list(presets), state="readonly", width=32)
-        self.preset.grid(row=0, column=1, sticky="ew", pady=2)
-        self.preset.bind("<<ComboboxSelected>>", lambda _event: self._load_preset(self.preset.get()))
 
         ttk.Label(body, text="Template:").grid(row=1, column=0, sticky="w")
         self.template = tk.StringVar()
@@ -145,21 +117,13 @@ class ClassEditor(tk.Toplevel):
         ttk.Button(buttons, text="Run", command=self._accept).pack(side="right", padx=(0, 6))
         body.columnconfigure(1, weight=1)
 
-        first = next(iter(presets))
-        self.preset.set(first)
-        self._load_preset(first)
+        template, labels = default
+        self.template.set(template)
+        for label in labels:
+            self._add_class(label)
         self.bind("<Return>", lambda _event: self._accept())
         self.bind("<Escape>", lambda _event: self.destroy())
         self.grab_set()
-
-    def _load_preset(self, name: str) -> None:
-        template, labels = self.presets[name]
-        self.template.set(template)
-        for row, _ in self.entries:
-            row.destroy()
-        self.entries.clear()
-        for label in labels:
-            self._add_class(label)
 
     def _add_class(self, text: str = "") -> None:
         row = ttk.Frame(self.class_frame)
@@ -190,9 +154,9 @@ class ClassEditor(tk.Toplevel):
         self.destroy()
 
 
-def ask_classes(parent: tk.Misc, title: str, presets: dict[str, tuple[str, list[str]]]):
+def ask_classes(parent: tk.Misc, title: str, default: tuple[str, list[str]]):
     """Return ``(template, labels)`` or ``None`` if cancelled."""
-    dialog = ClassEditor(parent, title, presets)
+    dialog = ClassEditor(parent, title, default)
     parent.wait_window(dialog)
     return dialog.result
 
@@ -252,7 +216,7 @@ class ClipClassificationTool(ForensicsTool):
 
     def run(self, parent: tk.Misc, document: ImageDocument) -> ToolResult | None:
         assert document.current is not None
-        choice = ask_classes(parent, "CLIP zero-shot classification", IMAGE_PRESETS)
+        choice = ask_classes(parent, "CLIP zero-shot classification", IMAGE_DEFAULT)
         if choice is None:
             return None
         template, labels = choice
@@ -292,7 +256,7 @@ class WebcamClipClassificationTool(ForensicsTool):
     requires_image = False
 
     def run(self, parent: tk.Misc, document: ImageDocument) -> ToolResult | None:
-        choice = ask_classes(parent, "CLIP zero-shot classification (Webcam)", WEBCAM_PRESETS)
+        choice = ask_classes(parent, "CLIP zero-shot classification (Webcam)", WEBCAM_DEFAULT)
         if choice is None:
             return None
         template, labels = choice
