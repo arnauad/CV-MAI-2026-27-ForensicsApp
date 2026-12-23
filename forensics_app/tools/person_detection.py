@@ -15,7 +15,7 @@ from .base import ForensicsTool, ToolResult
 
 class PersonDetectionTool(ForensicsTool):
     tool_id = "person_detection"
-    title = "Person Detection"
+    title = "Person detection"
     category = "Lab 4"
     description = "Find the window whose HOG descriptor best matches a reference person."
 
@@ -25,12 +25,12 @@ class PersonDetectionTool(ForensicsTool):
         if not filename:
             return None
         step_size = simpledialog.askinteger(
-            "Person Detection", "Step size (pixels):", initialvalue=8, minvalue=1, parent=parent
+            "Person detection", "Step size (pixels):", initialvalue=8, minvalue=1, parent=parent
         )
         if step_size is None:
             return None
         pixels_per_cell = simpledialog.askinteger(
-            "Person Detection", "Pixels per cell:", initialvalue=8, minvalue=1, parent=parent
+            "Person detection", "Pixels per cell:", initialvalue=8, minvalue=1, parent=parent
         )
         if pixels_per_cell is None:
             return None
@@ -86,7 +86,7 @@ class PersonDetectionTool(ForensicsTool):
             image=output,
             message="Left to right: max dot product (green), min Euclidean distance (red), original image.",
             details={
-                "Operation": "Person Detection",
+                "Operation": "Person detection",
                 "Windows evaluated": len(coord),
                 "Window size (rows x cols)": f"{size_window_x} x {size_window_y}",
                 "Step size": step_size,

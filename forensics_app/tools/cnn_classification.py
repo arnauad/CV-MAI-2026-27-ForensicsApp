@@ -51,7 +51,7 @@ class CnnClassificationTool(ForensicsTool):
         text = scrolledtext.ScrolledText(window, width=75, height=26, wrap="word")
         text.insert("1.0", passport_text)
         text.configure(state="disabled")
-        text.pack(fill="both", expand=True, padx=8, pady=8)
+        text.pack(fill="both", expand=True, padx=12, pady=12)
         return ToolResult(
             message=f"{prediction} ({probabilities[best]:.1%})",
             details={

@@ -36,13 +36,13 @@ def load_model() -> Path:
 def ask_thresholds(parent: tk.Misc) -> tuple[float, float] | None:
     """Ask for the confidence and non-maximum suppression thresholds; ``None`` if cancelled."""
     score_threshold = simpledialog.askfloat(
-        "Face Detection", "Confidence threshold (0 to 1):",
+        "Face detection", "Confidence threshold (0 to 1):",
         initialvalue=0.6, minvalue=0, maxvalue=1, parent=parent,
     )
     if score_threshold is None:
         return None
     nms_threshold = simpledialog.askfloat(
-        "Face Detection", "Non-maximum suppression threshold (0 to 1):",
+        "Face detection", "Non-maximum suppression threshold (0 to 1):",
         initialvalue=0.3, minvalue=0, maxvalue=1, parent=parent,
     )
     if nms_threshold is None:
@@ -86,7 +86,7 @@ def draw_faces(image: np.ndarray, faces) -> tuple[np.ndarray, dict[str, object]]
 
 class FaceDetectionTool(ForensicsTool):
     tool_id = "face_detection"
-    title = "Face Detection"
+    title = "Face detection"
     category = "Lab 6"
     description = "Detect faces and facial landmarks with the pretrained YuNet CNN."
 
@@ -106,7 +106,7 @@ class FaceDetectionTool(ForensicsTool):
             faces = []
         result, face_details = draw_faces(image, faces)
         details: dict[str, object] = {
-            "Operation": "Face Detection (YuNet)",
+            "Operation": "Face detection (YuNet)",
             "Image size": f"{width} x {height}",
             "Faces detected": len(faces),
             **face_details,
@@ -122,7 +122,7 @@ class FaceDetectionTool(ForensicsTool):
 
 class WebcamFaceDetectionTool(ForensicsTool):
     tool_id = "webcam_face_detection"
-    title = "Face Detection (Webcam)"
+    title = "Face detection (webcam)"
     category = "Lab 6"
     description = "Detect faces and facial landmarks in real time from the laptop webcam."
     requires_image = False
@@ -135,24 +135,35 @@ class WebcamFaceDetectionTool(ForensicsTool):
         capture = cv2.VideoCapture(0)
         if not capture.isOpened():
             raise RuntimeError("Could not open the webcam.")
+        try:
+            return self._run_live_view(parent, capture, thresholds)
+        finally:
+            capture.release()
+
+    def _run_live_view(
+        self, parent: tk.Misc, capture: cv2.VideoCapture, thresholds: tuple[float, float]
+    ) -> ToolResult | None:
+        """Show the webcam until the user captures a frame; ``None`` if the window is closed."""
         ok, frame = capture.read()
         if not ok:
-            capture.release()
             raise RuntimeError("Could not read a frame from the webcam.")
         height, width = frame.shape[:2]
         detector = create_detector(width, height, *thresholds)
 
-        # Live view
         window = tk.Toplevel(parent)
-        window.title("Face Detection (Webcam)")
+        window.title("Face detection (webcam)")
         video = ttk.Label(window)
-        video.pack(padx=8, pady=8)
-        ttk.Label(window).pack()
-
+        video.pack(padx=12, pady=12)
+        info = tk.StringVar(value="Starting webcam…")
+        ttk.Label(window, textvariable=info, style="Muted.TLabel").pack()
+        buttons = ttk.Frame(window, padding=12)
+        buttons.pack()
 
         state: dict[str, object] = {"captured": False, "frame": None, "details": {}, "faces": 0}
 
-        def show_frame():
+        def show_frame() -> None:
+            if not window.winfo_exists():
+                return
             ok, frame = capture.read()
             if ok:
                 frame = cv2.flip(frame, 1)  # Mirror the view
@@ -161,19 +172,33 @@ class WebcamFaceDetectionTool(ForensicsTool):
                     faces = []
                 result, face_details = draw_faces(frame, faces)
                 state.update(frame=result, details=face_details, faces=len(faces))
+                info.set(f"Faces detected: {len(faces)}")
                 photo = ImageTk.PhotoImage(Image.fromarray(cv2.cvtColor(result, cv2.COLOR_BGR2RGB)))
                 video.photo = photo  # Keep a reference so it is not garbage-collected
                 video.configure(image=photo)
-            video.after(15, show_frame)
+            window.after(15, show_frame)
+
+        def capture_frame() -> None:
+            if state["frame"] is not None:
+                state["captured"] = True
+                window.destroy()
+
+        ttk.Button(buttons, text="Capture frame", style="Accent.TButton", command=capture_frame).pack(side="left")
+        ttk.Button(buttons, text="Close", command=window.destroy).pack(side="left", padx=(6, 0))
+        window.bind("<space>", lambda _event: capture_frame())
 
         show_frame()
+        parent.wait_window(window)
 
+        if not state["captured"]:
+            return None
         return ToolResult(
             image=Image.fromarray(cv2.cvtColor(state["frame"], cv2.COLOR_BGR2RGB)),
-            message=f"Captured webcam frame",
+            message=f"Captured webcam frame with {state['faces']} face(s).",
             details={
-                "Operation": "Face Detection (Webcam)",
+                "Operation": "Face detection (webcam)",
                 "Image size": f"{width} x {height}",
+                "Faces detected": state["faces"],
                 **state["details"],
             },
         )

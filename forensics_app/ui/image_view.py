@@ -3,17 +3,20 @@
 from __future__ import annotations
 
 import tkinter as tk
+from tkinter import font as tkfont
 from tkinter import ttk
 
 from PIL import Image, ImageTk
 
+from .theme import CANVAS, CANVAS_TEXT
+
 
 class ImageView(ttk.Frame):
     def __init__(self, parent: tk.Misc) -> None:
-        super().__init__(parent, padding=8)
+        super().__init__(parent, padding=(0, 12))
         self.canvas = tk.Canvas(
             self,
-            background="#20242b",
+            background=CANVAS,
             borderwidth=0,
             highlightthickness=0,
         )
@@ -41,8 +44,8 @@ class ImageView(ttk.Frame):
                 max(self.canvas.winfo_width() // 2, 1),
                 max(self.canvas.winfo_height() // 2, 1),
                 text="Open an image to begin",
-                fill="#c7ccd4",
-                font=("TkDefaultFont", 16),
+                fill=CANVAS_TEXT,
+                font=(tkfont.nametofont("TkDefaultFont").actual("family"), 14),
             )
             self._photo = None
             return

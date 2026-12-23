@@ -26,9 +26,11 @@ class ConvolutionTool(ForensicsTool):
             selected.set(direction)
             window.destroy()
 
+        buttons = ttk.Frame(window, padding=12)
+        buttons.pack()
         for direction in ("Horizontal", "Vertical", "Box"):
-            ttk.Button(window, text=direction, command=lambda d=direction: choose(d)).pack(
-                side="left", padx=10, pady=15
+            ttk.Button(buttons, text=direction, command=lambda d=direction: choose(d)).pack(
+                side="left", padx=3
             )
         window.grab_set()
         window.wait_window()

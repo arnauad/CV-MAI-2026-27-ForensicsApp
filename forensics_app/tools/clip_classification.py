@@ -104,7 +104,7 @@ class ClassEditor(tk.Toplevel):
         self.template = tk.StringVar()
         ttk.Entry(body, textvariable=self.template, width=40).grid(row=1, column=1, sticky="ew", pady=2)
         ttk.Label(body, text="{} is replaced by each class text; use just {} to send the text as is.",
-                  foreground="#555").grid(row=2, column=0, columnspan=2, sticky="w", pady=(0, 8))
+                  style="Muted.TLabel").grid(row=2, column=0, columnspan=2, sticky="w", pady=(0, 8))
 
         ttk.Label(body, text="Classes:").grid(row=3, column=0, sticky="nw")
         self.class_frame = ttk.Frame(body)
@@ -114,7 +114,7 @@ class ClassEditor(tk.Toplevel):
         buttons = ttk.Frame(body)
         buttons.grid(row=5, column=0, columnspan=2, sticky="e", pady=(10, 0))
         ttk.Button(buttons, text="Cancel", command=self.destroy).pack(side="right")
-        ttk.Button(buttons, text="Run", command=self._accept).pack(side="right", padx=(0, 6))
+        ttk.Button(buttons, text="Run", style="Accent.TButton", command=self._accept).pack(side="right", padx=(0, 6))
         body.columnconfigure(1, weight=1)
 
         template, labels = default
@@ -232,7 +232,7 @@ class ClipClassificationTool(ForensicsTool):
         window.title(f"CLIP · {labels[best]}")
         label = ttk.Label(window, image=chart)
         label.image = chart  # Keep a reference so it is not garbage-collected
-        label.pack(padx=8, pady=8)
+        label.pack(padx=12, pady=12)
 
         return ToolResult(
             message=f"CLIP: {labels[best]} ({probabilities[best]:.1%})",
@@ -250,13 +250,13 @@ class ClipClassificationTool(ForensicsTool):
 
 class WebcamClipClassificationTool(ForensicsTool):
     tool_id = "webcam_clip_classification"
-    title = "CLIP zero-shot (Webcam)"
+    title = "CLIP zero-shot (webcam)"
     category = "Lab 10"
     description = "Classify the laptop webcam in real time with CLIP and your own class texts."
     requires_image = False
 
     def run(self, parent: tk.Misc, document: ImageDocument) -> ToolResult | None:
-        choice = ask_classes(parent, "CLIP zero-shot classification (Webcam)", WEBCAM_DEFAULT)
+        choice = ask_classes(parent, "CLIP zero-shot classification (webcam)", WEBCAM_DEFAULT)
         if choice is None:
             return None
         template, labels = choice
@@ -267,12 +267,12 @@ class WebcamClipClassificationTool(ForensicsTool):
             raise RuntimeError("Could not open the webcam.")
 
         window = tk.Toplevel(parent)
-        window.title("CLIP zero-shot (Webcam)")
+        window.title("CLIP zero-shot (webcam)")
         video = ttk.Label(window)
-        video.pack(padx=8, pady=8)
+        video.pack(padx=12, pady=12)
         info = tk.StringVar(value="Starting webcam…")
-        ttk.Label(window, textvariable=info).pack()
-        buttons = ttk.Frame(window, padding=8)
+        ttk.Label(window, textvariable=info, style="Muted.TLabel").pack()
+        buttons = ttk.Frame(window, padding=12)
         buttons.pack()
 
         state: dict[str, object] = {"frame": None, "probabilities": None, "captured": None, "seconds": 0.0}
@@ -303,7 +303,7 @@ class WebcamClipClassificationTool(ForensicsTool):
                 state["captured"] = (state["frame"], state["probabilities"], state["seconds"])
                 window.destroy()
 
-        ttk.Button(buttons, text="Capture frame", command=capture_frame).pack(side="left")
+        ttk.Button(buttons, text="Capture frame", style="Accent.TButton", command=capture_frame).pack(side="left")
         ttk.Button(buttons, text="Close", command=window.destroy).pack(side="left", padx=(6, 0))
         window.bind("<space>", lambda _event: capture_frame())
 
@@ -320,7 +320,7 @@ class WebcamClipClassificationTool(ForensicsTool):
             image=Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)),
             message=f"Captured webcam frame · CLIP: {labels[best]} ({probabilities[best]:.1%})",
             details={
-                "Operation": "CLIP zero-shot (Webcam)",
+                "Operation": "CLIP zero-shot (webcam)",
                 "Model": MODEL_NAME,
                 "Image size": f"{width} x {height}",
                 "Template": template,

@@ -115,7 +115,7 @@ class EigenfacesTool(ForensicsTool):
 
 class FaceRecognitionTool(ForensicsTool):
     tool_id = "face_recognition"
-    title = "Face Recognition"
+    title = "Face recognition"
     category = "Lab 6"
     description = "Find the closest training faces to the current test face in eigenface space."
 
@@ -127,7 +127,7 @@ class FaceRecognitionTool(ForensicsTool):
         if not folder:
             return None
         n_matches = simpledialog.askinteger(
-            "Face Recognition", "Number of closest faces to show:", initialvalue=3, minvalue=1, maxvalue=10,
+            "Face recognition", "Number of closest faces to show:", initialvalue=3, minvalue=1, maxvalue=10,
             parent=parent,
         )
         if n_matches is None:
@@ -169,7 +169,7 @@ class FaceRecognitionTool(ForensicsTool):
             draw.text((x + tile_w / 2, tile_h + gap + 22), line2, fill=color, font=font, anchor="ma")
 
         details: dict[str, object] = {
-            "Operation": "Face Recognition",
+            "Operation": "Face recognition",
             "Eigenfaces K": len(eigenfaces),
             "Train images": len(coefficients),
             "Prediction": names[closest[0]],

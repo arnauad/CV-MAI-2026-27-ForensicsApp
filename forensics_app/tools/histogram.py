@@ -27,8 +27,10 @@ class HistogramTool(ForensicsTool):
         peak = max(c.max() for c in counts)
         plot_w, plot_h = WIDTH - MARGIN, HEIGHT - MARGIN
 
-        canvas = tk.Canvas(tk.Toplevel(parent), width=WIDTH, height=HEIGHT, bg="white") # tk.Toplevel creates a new separate window
-        canvas.pack()
+        window = tk.Toplevel(parent)  # a new separate window
+        window.title("Histogram")
+        canvas = tk.Canvas(window, width=WIDTH, height=HEIGHT, bg="white", highlightthickness=0)
+        canvas.pack(padx=12, pady=12)
         canvas.create_line(MARGIN, 0, MARGIN, plot_h, MARGIN + plot_w, plot_h)  # y and x axes
 
         for frac in (0, 0.25, 0.5, 0.75, 1.0):  # x-axis ticks: intensity 0-255

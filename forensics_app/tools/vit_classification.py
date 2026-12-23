@@ -1,4 +1,4 @@
-"""Lab 10: classify the open image with the ViT trained on CIFAR-100 in the Colab notebook."""
+"""Lab 10: classify the open image with the ViT trained on CIFAR-10 in the Colab notebook."""
 
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ class VitClassificationTool(ForensicsTool):
     tool_id = "vit_classification"
     title = "ViT classification"
     category = "Lab 10"
-    description = "Classify the open image with the ViT (CIFAR-100) exported from Colab."
+    description = "Classify the open image with the ViT (CIFAR-10) exported from Colab."
 
     def run(self, parent: tk.Misc, document: ImageDocument) -> ToolResult | None:
         assert document.current is not None
@@ -50,7 +50,7 @@ class VitClassificationTool(ForensicsTool):
         return ToolResult(
             message=f"ViT: {CLASS_NAMES[top5[0]]} ({probabilities[top5[0]]:.1%})",
             details={
-                "Model": "ViT trained on CIFAR-100",
+                "Model": "ViT trained on CIFAR-10",
                 **{f"Top {rank}": f"{CLASS_NAMES[i]} ({probabilities[i]:.1%})" for rank, i in enumerate(top5, 1)},
             },
         )

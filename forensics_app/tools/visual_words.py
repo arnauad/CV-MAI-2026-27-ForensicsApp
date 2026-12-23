@@ -276,16 +276,16 @@ class VisualWordClassificationTool(ForensicsTool):
         photo = ImageTk.PhotoImage(figure)
         label = ttk.Label(window, image=photo)
         label.image = photo  # keep a reference so Tk does not drop the image
-        label.pack(padx=10, pady=10)
-        result = ttk.Label(window, text="", font=("", 14))
+        label.pack(padx=12, pady=12)
+        result = ttk.Label(window, text="", style="Prediction.TLabel")
 
         def classify() -> None:
             probabilities = classifier.predict_proba([histogram])[0]
             best = probabilities.argmax()
             result.config(text=f"p({classifier.classes_[best]}) = {probabilities[best]:.2f}")
 
-        ttk.Button(window, text="Classify", command=classify).pack(pady=(0, 5))
-        result.pack(pady=(0, 10))
+        ttk.Button(window, text="Classify", style="Accent.TButton", command=classify).pack(pady=(0, 5))
+        result.pack(pady=(0, 12))
         return ToolResult(
             message="Opened the visual word histogram. Click 'Classify' to predict the class.",
             details={"Operation": "Classification", "Visual words K": len(histogram)},

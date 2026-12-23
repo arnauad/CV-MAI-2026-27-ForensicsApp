@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 import tkinter as tk
+from tkinter import ttk
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -103,10 +104,12 @@ def ask_model(parent: tk.Misc) -> str | None:
     window = tk.Toplevel(parent)
     window.title("U-Net segmentation")
     choice = tk.StringVar()
-    tk.Label(window, text="Which U-Net do you want to use?").pack(padx=10, pady=(10, 5))
+    body = ttk.Frame(window, padding=12)
+    body.pack(fill="both", expand=True)
+    ttk.Label(body, text="Which U-Net do you want to use?").pack(anchor="w", pady=(0, 8))
     for name in MODELS:
-        tk.Button(window, text=name, width=25,
-                  command=lambda name=name: (choice.set(name), window.destroy())).pack(padx=10, pady=3)
+        ttk.Button(body, text=name, width=25,
+                   command=lambda name=name: (choice.set(name), window.destroy())).pack(fill="x", pady=2)
     window.grab_set()
     parent.wait_window(window)
     return choice.get() or None
